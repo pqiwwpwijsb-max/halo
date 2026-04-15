@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Spesial Untukmu ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-primary: #ff85a1;
+            --pink-hover: #ff477e;
+            --text-color: #4a0e0e;
+            --bg-color: #fff5f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            height: 100vh; width: 100vw;
+            background-color: var(--bg-color);
+            font-family: 'Quicksand', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+            color: var(--text-color);
+        }
+
+        #particle-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none;
+        }
+
+        .card {
+            width: 90%; max-width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px 30px; border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 133, 161, 0.2);
+            text-align: center;
+            position: relative; z-index: 10;
+            border: 2px solid white;
+        }
+
+        .screen { display: none; opacity: 0; transform: scale(0.95); }
+        .screen.active { display: block; opacity: 1; transform: scale(1); transition: 0.5s ease; }
+
+        h1 { font-family: 'Dancing Script', cursive; font-size: 2.5rem; margin-bottom: 15px; color: var(--pink-primary); }
+        p { font-size: 1.15rem; line-height: 1.6; font-weight: 500; }
+
+        /* Game Zone */
+        #game-zone {
+            width: 100%; height: 280px;
+            background: #fff0f3; border-radius: 20px;
+            border: 2px dashed var(--pink-primary);
+            margin: 20px 0; position: relative; overflow: hidden;
+        }
+
+        .heart-item {
+            position: absolute; font-size: 35px; cursor: pointer;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+            animation: heartPop 0.3s ease-out;
+            z-index: 20;
+        }
+
+        @keyframes heartPop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+        .btn {
+            background: var(--pink-primary); color: white; border: none;
+            padding: 14px 40px; border-radius: 50px;
+            font-size: 1.1rem; font-weight: 700;
+            cursor: pointer; box-shadow: 0 5px 15px rgba(255, 133, 161, 0.3);
+            transition: 0.3s; margin-top: 15px;
+        }
+        .btn:hover { background: var(--pink-hover); transform: scale(1.05); }
+
+        /* Plane Transition */
+        #plane {
+            position: fixed; top: 50%; left: -100px;
+            font-size: 60px; z-index: 1000; pointer-events: none;
+            display: none;
+        }
+
+        .flying {
+            display: block !important;
+            animation: flyEffect 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes flyEffect {
+            0% { left: -100px; transform: rotate(15deg); }
+            50% { left: 50%; transform: rotate(0deg); }
+            100% { left: 125%; transform: rotate(-20deg); }
+        }
+
+        /* Final Heart Animation */
+        .big-heart {
+            font-size: 5rem;
+            animation: heartbeat 1.2s infinite;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particle-canvas"></div>
+    <div id="plane">✈️</div>
+
+    <div class="card">
+        <div id="scr1" class="screen active">
+            <h1>Halo Sayang! ✨</h1>
+            <p>Main game sebentar yuk? Coba tangkap 30 hati cuma dalam 15 detik!</p>
+            <button class="btn" onclick="startTheGame()">Ayo Mulai!</button>
+        </div>
+
+        <div id="scr2" class="screen">
+            <div style="display:flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px;">
+                <span>⏰ <span id="timer">15</span>s</span>
+                <span>💖 <span id="score">0</span>/30</span>
+            </div>
+            <div id="game-zone"></div>
+        </div>
+
+        <div id="scr3" class="screen">
+            <h1>Yahh Gagal... 🥺</h1>
+            <p>Waktunya habis duluan. Tapi tenang, aku punya sesuatu yang lebih penting...</p>
+            <button class="btn" onclick="transition('scr3', 'scr4')">Lanjut</button>
+        </div>
+
+        <div id="scr4" class="screen">
+            <h1>Aku Suka Kamu</h1>
+            <p>Sebenarnya aku sudah lama ingin mengatakan ini padamu...</p>
+            <button class="btn" onclick="transition('scr4', 'scr5')">Lanjut</button>
+        </div>
+
+        <div id="scr5" class="screen">
+            <div class="big-heart">💖</div>
+            <h1>Teruntuk Kamu...</h1>
+            <p style="font-size: 1.4rem; font-weight: 700; color: var(--pink-hover);">Jadi kamu mau jadi pacarku</p>
+            <p style="font-size: 0.9rem; margin-top: 20px; opacity: 0.8;">(Aku tunggu jawabanmu ya... 🥰)</p>
+        </div>
+    </div>
+
+    <script>
+        let currentScore = 0;
+        let timeLeft = 15;
+        let isPlaying = false;
+        let gameT, spawnT;
+
+        function createParticle() {
+            const p = document.createElement('div');
+            p.innerHTML = Math.random() > 0.5 ? '🌸' : '💖';
+            p.style.cssText = `position:fixed; top:-50px; left:${Math.random()*100}%; font-size:${Math.random()*20+10}px; opacity:0.3; transition:5s linear; z-index:1;`;
+            document.getElementById('particle-canvas').appendChild(p);
+            setTimeout(() => { p.style.top = '110vh'; p.style.transform = `rotate(${Math.random()*360}deg)`; }, 50);
+            setTimeout(() => p.remove(), 5500);
+        }
+        setInterval(createParticle, 500);
+
+        function transition(from, to) {
+            const plane = document.getElementById('plane');
+            plane.classList.remove('flying');
+            void plane.offsetWidth;
+            plane.classList.add('flying');
+
+            setTimeout(() => {
+                document.getElementById(from).classList.remove('active');
+                document.getElementById(to).classList.add('active');
+                if(from === 'scr2') stopGame();
+            }, 650);
+        }
+
+        function startTheGame() {
+            transition('scr1', 'scr2');
+            setTimeout(initGame, 1200);
+        }
+
+        function initGame() {
+            isPlaying = true;
+            currentScore = 0;
+            timeLeft = 15;
+            document.getElementById('timer').innerText = timeLeft;
+            document.getElementById('score').innerText = '0';
+            const zone = document.getElementById('game-zone');
+            
+            spawnT = setInterval(() => {
+                if(!isPlaying) return;
+                const h = document.createElement('div');
+                h.innerHTML = '❤️';
+                h.className = 'heart-item';
+                h.style.left = Math.random() * (zone.offsetWidth - 45) + 'px';
+                h.style.top = Math.random() * (zone.offsetHeight - 45) + 'px';
+                
+                h.onclick = (e) => {
+                    e.stopPropagation();
+                    currentScore++;
+                    document.getElementById('score').innerText = currentScore;
+                    h.remove();
+                };
+                zone.appendChild(h);
+                setTimeout(() => { if(h) h.remove(); }, 1000);
+            }, 550);
+
+            gameT = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+                if(timeLeft <= 0) {
+                    isPlaying = false;
+                    transition('scr2', 'scr3');
+                }
+            }, 1000);
+        }
+
+        function stopGame() {
+            isPlaying = false;
+            clearInterval(gameT);
+            clearInterval(spawnT);
+            document.getElementById('game-zone').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
